@@ -48,4 +48,4 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Check POSIX script syntax
         if: runner.os == 'macOS'
-        run: bash -n face-swap install.sh
+        run: for f in face-swap install.sh; do bash -n "$f"; done

@@ -14,7 +14,7 @@ Windows
 
 This uses InsightFace to swap a face from one image into another, and it all runs locally with no cloud API. It's a small window where you drop in the target image on the left and the source face on the right.
 
-While it runs you can watch the logs, so you know what's going on, and the result gets saved next to the original with `_face-swapped` on the end of the name.
+While it runs you can watch the logs, so you know what's going on. When you start from a right-clicked image, the result gets saved next to it with `_face-swapped` on the end of the name.
 
 ![face-swap screenshot](docs/ss1.png)
 
@@ -42,7 +42,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 
 The installer runs `deps.ps1` to check Python and install InsightFace, ONNX Runtime and OpenCV, then runs `bun install`. It creates a Face Swap Start Menu shortcut and image/folder Explorer entries under **Mike's Tools**. It also writes a small `face-swap.bat` command to `C:\dev\tools`; add that folder to PATH if you want the command. Use `-ToolsDir` to choose another location, or `-SkipDeps` if dependencies are already installed.
 
-No API keys are needed. If you want to set an optional download folder, copy `.env.example` to `.env` in this clone and fill in `FOLDER_PATH`. The launchers load that file when they start.
+No API keys are needed. `FOLDER_PATH` sets where results go when Face Swap doesn't know the target image's own folder (default: your Downloads folder). It only applies when you open Face Swap without a file or folder, such as from the Start Menu or Windows Search, because a right-clicked file or folder replaces it. To set it, copy `.env.example` to `.env` in this clone and fill in `FOLDER_PATH`. The launchers load that file when they start.
 
 On first launch, the app builds its desktop bundle. It can download `inswapper_128.onnx` from inside the window, or you can put it in `%LOCALAPPDATA%\face-swap\models\inswapper_128.onnx`. InsightFace also downloads its face detection models when first used, so setup needs an internet connection.
 
@@ -54,7 +54,7 @@ On first launch, the app builds its desktop bundle. It can download `inswapper_1
 
 Choose the target on the left and the source face on the right, then start the swap. The source's largest face is used, and each detected face in the target is replaced. The next view shows live logs, then the result and its saved location.
 
-The result is saved beside the original target, for example `photo_face-swapped.jpg`. You can also process a video with ffmpeg installed.
+When the target is a right-clicked image, the result is saved beside it, for example `photo_face-swapped.jpg`. If Face Swap doesn't know where the target came from, which can happen with an image you drop in, the result goes to the folder you opened Face Swap on, otherwise `FOLDER_PATH` or your Downloads folder, as `face-swapped-<id>.png` (`.mp4` for video). You can also process a video with ffmpeg installed.
 
 For the Python worker directly:
 
@@ -83,7 +83,7 @@ CI runs Bun tests, TypeScript checks, an Electrobun build, Python syntax/CLI che
 
 - `deps.ps1` checks `insightface`, `onnxruntime-gpu` (with a CPU fallback) and `opencv-python`. Run it again if an import is missing.
 - CUDA is used if ONNX Runtime exposes it, otherwise processing falls back to CPU. A GPU is optional.
-- Models live under `%LOCALAPPDATA%\face-swap\models`; logs and temporary sessions live in the same `face-swap` directory.
+- The swap model lives under `%LOCALAPPDATA%\face-swap\models`. InsightFace keeps its face detection models in `%USERPROFILE%\.insightface\models`. Logs and temporary sessions live in `%LOCALAPPDATA%\face-swap`.
 - If the first build fails, run `bun run build:dev` in this clone to see the error.
 - Re-run the installer if you move the clone. The shortcuts point at its current location.
 
